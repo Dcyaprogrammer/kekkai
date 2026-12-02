@@ -30,6 +30,7 @@ export type Workspace = {
   version: 1
   items: PlanningItem[]
   saved: FeedEntry[]
+  clearedTaskIds?: string[]
 }
 export const STORAGE_KEY = 'kekkai.workspace.v1'
 export const emptyWorkspace: Workspace = { version: 1, items: [], saved: [] }
@@ -148,7 +149,22 @@ export function parseWorkspace(text: string): Workspace {
     }
     savedIds.add(entry.id)
   }
-  return { version: 1, items: value.items, saved: value.saved }
+  const cleared: unknown = value.clearedTaskIds
+  if (
+    cleared !== undefined &&
+    (!Array.isArray(cleared) ||
+      !cleared.every((id) => typeof id === 'string' && id.length > 0))
+  )
+    throw new Error('The backup contains invalid completion history.')
+  const clearedTaskIds = Array.isArray(cleared)
+    ? [...new Set<string>(cleared)].filter((id) => !ids.has(id))
+    : []
+  return {
+    version: 1,
+    items: value.items,
+    saved: value.saved,
+    ...(clearedTaskIds.length ? { clearedTaskIds } : {}),
+  }
 }
 
 export function mergeBackup(current: Workspace, backup: Workspace): Workspace {
@@ -156,5 +172,16 @@ export function mergeBackup(current: Workspace, backup: Workspace): Workspace {
   const saved = new Map(backup.saved.map((entry) => [entry.id, entry]))
   for (const item of current.items) items.set(item.id, item)
   for (const entry of current.saved) saved.set(entry.id, entry)
-  return { version: 1, items: [...items.values()], saved: [...saved.values()] }
+  const clearedTaskIds = [
+    ...new Set([
+      ...(current.clearedTaskIds ?? []),
+      ...(backup.clearedTaskIds ?? []),
+    ]),
+  ].filter((id) => !items.has(id))
+  return {
+    version: 1,
+    items: [...items.values()],
+    saved: [...saved.values()],
+    ...(clearedTaskIds.length ? { clearedTaskIds } : {}),
+  }
 }

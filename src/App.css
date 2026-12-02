@@ -833,21 +833,117 @@ h1 {
 .task-progress {
   padding: 16px 21px 20px;
 }
-.task-progress > div:first-child {
+.task-charge {
+  padding: 9px 10px;
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.task-charge-row,
+.task-charge-label {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
+}
+.task-charge-label {
+  justify-content: space-between;
   color: var(--text-muted);
   font-size: 12px;
+}
+.task-charge-meter {
+  flex: 1;
+  min-width: 0;
+}
+.task-charge .progress-track {
+  margin-top: 6px;
+  background: var(--border);
+}
+.task-buddy {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  background: var(--accent-surface);
+  color: var(--accent);
+  border-radius: 8px;
+}
+.task-buddy .brand-mark {
+  width: 25px;
+  height: 25px;
+}
+.task-buddy-charging .brand-mark {
+  animation: buddy-hop 480ms 120ms ease both;
+}
+.task-buddy-charging::after {
+  content: '';
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: var(--accent);
+  border-radius: 50%;
+  opacity: 0;
+  animation: buddy-spark 320ms ease-out;
+}
+.task-buddy-charging[data-milestone]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--accent);
+  border-radius: inherit;
+  opacity: 0;
+  animation: buddy-milestone 380ms 220ms ease-out;
+}
+.task-charge .task-milestones {
+  justify-content: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.task-milestones[data-open] > svg:last-child {
+  transform: rotate(180deg);
+}
+.task-charge-details {
+  padding: 9px 2px 2px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+@keyframes buddy-hop {
+  30% {
+    transform: translateY(-4px) rotate(-9deg);
+  }
+  65% {
+    transform: translateY(1px) scale(1.08, 0.9);
+  }
+}
+@keyframes buddy-spark {
+  from {
+    transform: translate(23px, -15px) scale(0.4);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(0, 0) scale(0.7);
+    opacity: 0;
+  }
+}
+@keyframes buddy-milestone {
+  from {
+    opacity: 0.8;
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.6);
+  }
 }
 .clear-completed {
   margin-top: 12px;
 }
 .clear-completed[aria-disabled='true'] {
   opacity: 0.45;
-}
-.progress-percent {
-  margin-left: auto;
 }
 .progress-track {
   height: 4px;

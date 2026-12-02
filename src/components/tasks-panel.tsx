@@ -1,6 +1,11 @@
 import { useState, type FormEvent } from 'react'
 import { Button } from '@ui-sdk/react/button'
 import { Checkbox, CheckboxIndicator } from '@ui-sdk/react/checkbox'
+import {
+  Collapsible,
+  CollapsiblePanel,
+  CollapsibleTrigger,
+} from '@ui-sdk/react/collapsible'
 import { Input } from '@ui-sdk/react/input'
 import {
   Progress,
@@ -15,23 +20,26 @@ import {
   ArrowUp,
   CalendarDays,
   Check,
-  CircleCheck,
+  ChevronDown,
   MoreHorizontal,
   Plus,
+  Sparkles,
 } from 'lucide-react'
 import { formatDate, localDate, type PlanningItem } from '../workspace'
 
 type Props = {
   items: PlanningItem[]
+  clearedCount: number
   onAdd: (title: string) => boolean
   onNew: () => void
   onEdit: (item: PlanningItem) => void
-  onToggle: (id: string, done: boolean) => void
+  onToggle: (id: string, done: boolean) => boolean
   onClearCompleted: () => void
 }
 
 export function TasksPanel({
   items,
+  clearedCount,
   onAdd,
   onNew,
   onEdit,
@@ -40,8 +48,12 @@ export function TasksPanel({
 }: Props) {
   const [title, setTitle] = useState('')
   const [filter, setFilter] = useState('open')
+  const [pulse, setPulse] = useState(0)
   const tasks = items.filter((item) => item.kind === 'task')
   const completed = tasks.filter((task) => task.done).length
+  const total = completed + clearedCount
+  const milestones = Math.floor(total / 5)
+  const charge = total % 5
   const filtered = tasks
     .filter(
       (task) =>
@@ -114,7 +126,14 @@ export function TasksPanel({
               >
                 <Checkbox
                   checked={task.done}
-                  onCheckedChange={(done) => onToggle(task.id, done === true)}
+                  onCheckedChange={(done) => {
+                    if (
+                      onToggle(task.id, done === true) &&
+                      done === true &&
+                      !task.done
+                    )
+                      setPulse((value) => value + 1)
+                  }}
                   aria-label={`Complete ${task.title}`}
                   className="task-checkbox"
                 >
@@ -163,25 +182,48 @@ export function TasksPanel({
         )}
       </div>
       <footer className="task-progress">
-        <div>
-          <CircleCheck size={14} />
-          <span>
-            {completed} of {tasks.length} completed
-          </span>
-          <span className="progress-percent">
-            {tasks.length ? Math.round((completed / tasks.length) * 100) : 0}%
-          </span>
-        </div>
-        <Progress
-          value={completed}
-          max={tasks.length || 1}
-          aria-label="Task completion"
-          className="task-completion"
-        >
-          <ProgressTrack className="progress-track">
-            <ProgressIndicator />
-          </ProgressTrack>
-        </Progress>
+        <Collapsible className="task-charge">
+          <div className="task-charge-row">
+            <span
+              key={pulse}
+              className={`task-buddy${pulse ? ' task-buddy-charging' : ''}`}
+              data-milestone={
+                pulse > 0 && charge === 0 && total > 0 ? '' : undefined
+              }
+              aria-hidden="true"
+            >
+              <span className="brand-mark" />
+            </span>
+            <div className="task-charge-meter">
+              <div className="task-charge-label">
+                <span>Buddy charge</span>
+                <span>{charge}/5</span>
+              </div>
+              <Progress
+                value={charge}
+                max={5}
+                aria-label="Buddy charge"
+                className="task-completion"
+              >
+                <ProgressTrack className="progress-track">
+                  <ProgressIndicator />
+                </ProgressTrack>
+              </Progress>
+            </div>
+            <CollapsibleTrigger className="button ghost small task-milestones">
+              <Sparkles size={14} aria-hidden="true" />
+              {milestones} {milestones === 1 ? 'milestone' : 'milestones'}
+              <ChevronDown size={12} aria-hidden="true" />
+            </CollapsibleTrigger>
+          </div>
+          <CollapsiblePanel className="task-charge-details">
+            <p>{total} tasks completed in total.</p>
+            <p>
+              Every 5 completions earns a milestone. Clearing completed tasks
+              keeps your charge.
+            </p>
+          </CollapsiblePanel>
+        </Collapsible>
         <Button
           className="button ghost small clear-completed"
           disabled={completed === 0}

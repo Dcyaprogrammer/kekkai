@@ -54,6 +54,41 @@ async function quickTask(title: string) {
   return user
 }
 
+test('buddy charge earns a milestone, survives clearing and reload, and counts restored tasks only once', async () => {
+  const task = { id: 'last', title: 'Fifth task', kind: 'task', date: null, done: false, notes: '' }
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({
+    ...emptyWorkspace,
+    clearedTaskIds: ['one', 'two', 'three', 'four'],
+    items: [task],
+  }))
+  const view = render(<App />)
+  const user = userEvent.setup()
+  const charge = () => screen.getByRole('progressbar', { name: 'Buddy charge' }).getAttribute('aria-valuenow')
+  expect(charge()).toBe('4')
+  screen.getByRole('checkbox', { name: 'Complete Fifth task' }).focus()
+  await user.keyboard(' ')
+  expect(charge()).toBe('0')
+  await act(async () => {
+    const result = await agent.act({ steps: [{ ref: '1 milestone', action: 'setOpen', args: [true] }] })
+    expect(result.ok, result.error?.message).toBe(true)
+  })
+  expect(screen.getByText('5 tasks completed in total.')).toBeTruthy()
+  await user.click(screen.getByRole('button', { name: 'Clear completed' }))
+  expect(screen.getByText('5 tasks completed in total.')).toBeTruthy()
+  await user.click(screen.getByRole('button', { name: 'Undo' }))
+  expect(screen.getByText('5 tasks completed in total.')).toBeTruthy()
+  await user.click(screen.getByRole('radio', { name: 'Completed' }))
+  await user.click(screen.getByRole('checkbox', { name: 'Complete Fifth task' }))
+  expect(charge()).toBe('4')
+  await user.click(screen.getByRole('radio', { name: 'Open' }))
+  await user.click(screen.getByRole('checkbox', { name: 'Complete Fifth task' }))
+  await user.click(screen.getByRole('button', { name: 'Clear completed' }))
+  view.unmount()
+  render(<App />)
+  expect(screen.getByRole('button', { name: '1 milestone' })).toBeTruthy()
+  expect(charge()).toBe('0')
+})
+
 test('hiding Trending keeps planning available and the choice follows feed navigation', async () => {
   render(<App />)
   await screen.findByRole('button', { name: 'Save acme/atlas' })

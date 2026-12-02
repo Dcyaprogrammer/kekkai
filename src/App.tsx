@@ -161,7 +161,7 @@ function WorkspaceApp({
     } catch {}
   }
   function toggleItem(id: string, done: boolean) {
-    update((workspace) => ({
+    return update((workspace) => ({
       ...workspace,
       items: workspace.items.map((item) =>
         item.id === id ? { ...item, done } : item,
@@ -182,6 +182,10 @@ function WorkspaceApp({
     if (!completed.length) return
     const accepted = update((workspace) => ({
       ...workspace,
+      clearedTaskIds: [
+        ...(workspace.clearedTaskIds ?? []),
+        ...completed.map((task) => task.id),
+      ],
       items: workspace.items.filter(
         (item) => item.kind !== 'task' || !item.done,
       ),
@@ -260,6 +264,7 @@ function WorkspaceApp({
   const todo = (
     <TasksPanel
       items={data.items}
+      clearedCount={data.clearedTaskIds?.length ?? 0}
       onAdd={(title) =>
         saveItem({
           id: crypto.randomUUID(),
