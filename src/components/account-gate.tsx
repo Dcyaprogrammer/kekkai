@@ -98,7 +98,9 @@ export function AccountGate({
         <main className="account-page">
           <div className="account-card">
             <div className="brand">
-              <span className="brand-mark" aria-hidden="true" />
+              <span className="brand-mascot" aria-hidden="true">
+                <span className="brand-mark" />
+              </span>
               kekkai.
             </div>
             <h1>A little space for your day.</h1>

@@ -54,6 +54,28 @@ async function quickTask(title: string) {
   return user
 }
 
+test.each([
+  ['2026-12-08T12:00:00', true],
+  ['2027-01-01T12:00:00', false],
+])('sets Christmas decorations for the local date %s', (date, festive) => {
+  vi.setSystemTime(new Date(date))
+  const root = document.documentElement
+  const meta = document.createElement('meta')
+  meta.name = 'theme-color'
+  document.head.append(meta)
+  try {
+    root.toggleAttribute('data-christmas', !festive)
+    const bootstrap = html.match(/<script>([\s\S]*?)<\/script>/)![1]
+    new Function('document', 'localStorage', 'matchMedia', bootstrap)(
+      document, localStorage, () => ({ matches: false }),
+    )
+    expect(root.hasAttribute('data-christmas')).toBe(festive)
+  } finally {
+    root.removeAttribute('data-christmas')
+    meta.remove()
+  }
+})
+
 test('buddy charge earns a milestone, survives clearing and reload, and counts restored tasks only once', async () => {
   const task = { id: 'last', title: 'Fifth task', kind: 'task', date: null, done: false, notes: '' }
   localStorage.setItem(STORAGE_KEY, JSON.stringify({

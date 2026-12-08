@@ -289,7 +289,9 @@ function WorkspaceApp({
       </a>
       <aside className="sidebar">
         <div className="brand">
-          <span className="brand-mark" aria-hidden="true" />
+          <span className="brand-mascot" aria-hidden="true">
+            <span className="brand-mark" />
+          </span>
           <span>
             kekkai<span className="brand-period">.</span>
           </span>

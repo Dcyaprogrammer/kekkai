@@ -13,6 +13,7 @@
   z-index: 20;
 }
 .brand {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 9px;
@@ -21,6 +22,54 @@
   letter-spacing: -1.3px;
   font-weight: 720;
   color: var(--text-strong);
+}
+.brand-mascot {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+}
+[data-christmas] .brand-mascot::before,
+[data-christmas] .brand-mascot::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+}
+[data-christmas] .brand-mascot::before {
+  z-index: 1;
+  top: -7px;
+  right: 2px;
+  width: 19px;
+  height: 14px;
+  border-radius: 90% 36% 20% 15%;
+  border-bottom: 4px solid #fff2dc;
+  background: #c53148;
+  transform: rotate(16deg);
+}
+[data-christmas] .brand-mascot::after {
+  z-index: 1;
+  top: -7px;
+  right: -1px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #fff2dc;
+  box-shadow: 0 0 0 1px #c5314833;
+}
+[data-christmas] .brand::after {
+  content: '';
+  position: absolute;
+  inset-inline-start: 13px;
+  bottom: -11px;
+  width: 110px;
+  height: 10px;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 12% 38%, #d84d60 2px, transparent 2.5px),
+    radial-gradient(circle at 31% 65%, #639c80 2px, transparent 2.5px),
+    radial-gradient(circle at 50% 75%, #d9a34e 2px, transparent 2.5px),
+    radial-gradient(circle at 69% 65%, #d84d60 2px, transparent 2.5px),
+    radial-gradient(circle at 88% 38%, #639c80 2px, transparent 2.5px),
+    radial-gradient(ellipse 55% 76% at 50% 0%, transparent 93%, var(--control-border) 95% 98%, transparent 100%);
 }
 .brand-mark {
   height: 32px;
@@ -1497,6 +1546,9 @@ h1 {
     padding: 0;
     font-size: 23px;
     gap: 8px;
+  }
+  [data-christmas] .brand::after {
+    inset-inline-start: 0;
   }
   .brand-mark {
     width: 28px;

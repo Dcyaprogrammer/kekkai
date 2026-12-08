@@ -15,6 +15,7 @@
         ? savedTheme
         : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
       document.documentElement.dataset.theme = theme
+      document.documentElement.toggleAttribute('data-christmas', new Date().getMonth() === 11)
       document.querySelector('meta[name="theme-color"]').content =
         theme === 'dark' ? '#111315' : '#fafafa'
     </script>
